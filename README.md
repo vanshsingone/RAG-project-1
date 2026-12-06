@@ -1,6 +1,6 @@
 # Local RAG Knowledge Assistant
 
-A beginner-friendly **RAG (Retrieval-Augmented Generation)** application built with LangChain, FAISS, OpenAI embeddings, OpenAI chat, and Streamlit.
+A beginner-friendly **RAG (Retrieval-Augmented Generation)** application built with LangChain, FAISS, local Ollama embeddings and chat, and Streamlit.
 
 This project is designed for learning — not production. The goal is to help you understand the full RAG pipeline by reading simple, readable Python code.
 
@@ -20,7 +20,7 @@ Documents
     → FAISS
     → Retriever
     → RAG Prompt
-    → OpenAI Chat
+    → Ollama Chat
     → Answer + Sources
 ```
 
@@ -60,7 +60,7 @@ With RAG:
                   Split Text
                        │
                        ▼
-                Create Embeddings (OpenAI)
+                Create Embeddings (Ollama)
                        │
                        ▼
                   FAISS Store
@@ -84,7 +84,7 @@ With RAG:
                    RAG Prompt
                        │
                        ▼
-                   OpenAI Chat
+                   Ollama Chat
                        │
                        ▼
                 Answer + Sources
@@ -109,7 +109,7 @@ With RAG:
 │   └── create_sample_documents.py
 └── src/
     ├── loaders.py         # Load + split documents
-    ├── embeddings.py      # OpenAI embeddings (simple API, no PyTorch)
+    ├── embeddings.py      # Local Ollama embeddings
     ├── vectorstore.py     # Build / load / rebuild FAISS
     ├── rag_chain.py       # Retrieve + memory + LLM answer
     └── schemas.py         # Simple response data shapes
@@ -122,29 +122,33 @@ Every file has one clear job so beginners can follow the pipeline step by step.
 ## Prerequisites
 
 - **Python 3.10+** (3.11/3.12 recommended; 3.13 may work depending on package wheels)  
-- An **OpenAI API key**  
+- [Ollama](https://ollama.com/download) with the chat and embedding models listed below
 - A normal laptop is enough — **GPU is NOT required**
 
 Notes:
 
-- OpenAI is used for **both** embeddings and chat answers  
+- Ollama runs both document embeddings and chat locally; no API key or OpenAI credits are needed
 - FAISS runs locally on CPU to store and search document vectors  
-- This project does **not** use Ollama, PyTorch, or Hugging Face Transformers
+- This project does **not** use PyTorch or Hugging Face Transformers
 
----
+## Model Setup
 
-## OpenAI Setup
+Install Ollama, then pull both models:
 
-1. Create an API key at [https\://platform.openai.com/api-keys](https://platform.openai.com/api-keys)  
-2. Put it in your `.env` file:
-
-```
-OPENAI_API_KEY=sk-...
-OPENAI_CHAT_MODEL=gpt-4o-mini
-EMBEDDING_MODEL=text-embedding-3-small
+```sh
+ollama pull llama3.1:latest
+ollama pull nomic-embed-text
 ```
 
-Defaults are beginner-friendly and low-cost. You can change the chat or embedding model names in `.env` if you want.
+Set these values in `.env`:
+
+```env
+EMBEDDING_MODEL=nomic-embed-text
+LLM_MODEL=llama3.1:latest
+OLLAMA_BASE_URL=http://localhost:11434
+```
+
+Change `LLM_MODEL` or `EMBEDDING_MODEL` to models you have pulled in Ollama. `OLLAMA_BASE_URL` can be changed if Ollama is hosted elsewhere. If you previously built a knowledge base with OpenAI embeddings, rebuild it after switching models.
 
 ---
 
@@ -176,7 +180,7 @@ Install dependencies:
 pip install -r requirements.txt
 ```
 
-Copy the example environment file and add your OpenAI API key:
+Copy the example environment file:
 
 ```sh
 copy .env.example .env
@@ -186,12 +190,6 @@ On macOS/Linux:
 
 ```sh
 cp .env.example .env
-```
-
-Then edit `.env` and set:
-
-```
-OPENAI_API_KEY=sk-...
 ```
 
 ---
@@ -216,9 +214,9 @@ Values are read from `.env`:
 
 | Variable | Default | Meaning |
 | :---- | :---- | :---- |
-| `OPENAI_API_KEY` | *(required)* | API key for embeddings and chat |
-| `OPENAI_CHAT_MODEL` | `gpt-4o-mini` | OpenAI chat model |
-| `EMBEDDING_MODEL` | `text-embedding-3-small` | OpenAI embedding model |
+| `LLM_MODEL` | `llama3.1:latest` | Local Ollama chat model (must be pulled) |
+| `OLLAMA_BASE_URL` | `http://localhost:11434` | Ollama server URL |
+| `EMBEDDING_MODEL` | `nomic-embed-text` | Local Ollama embedding model (must be pulled) |
 | `TOP_K` | `4` | How many chunks to retrieve |
 | `CHUNK_SIZE` | `1000` | Max characters per chunk |
 | `CHUNK_OVERLAP` | `150` | Overlap between neighboring chunks |
@@ -240,7 +238,7 @@ PDF / DOCX
   → Raw Documents
   → RecursiveCharacterTextSplitter
   → Chunks
-  → OpenAI Embeddings (text-embedding-3-small)
+  → Ollama Embeddings (nomic-embed-text)
   → FAISS index saved under data/vectorstore/
 ```
 
@@ -252,7 +250,7 @@ User Question
   → Relevant Context
   + Conversation History
   → RAG Prompt
-  → OpenAI Chat
+  → Ollama Chat
   → Answer + Sources
 ```
 
@@ -341,13 +339,12 @@ python scripts/create_sample_documents.py
 
 | Message | What to do |
 | :---- | :---- |
-| `OPENAI_API_KEY is missing...` | Add your key to `.env` |
-| OpenAI authentication failed | Check that the API key is valid |
-| OpenAI rate limit reached | Wait a moment and retry |
+| Could not connect to Ollama | Start Ollama and check `OLLAMA_BASE_URL` |
+| Ollama model not found | Run `ollama pull <model>` and check `LLM_MODEL` or `EMBEDDING_MODEL` |
 | No documents uploaded | Add PDF/DOCX files under `data/documents/` |
 | No knowledge base found | Click **Build Knowledge Base** |
 | Unsupported file type | Upload only `.pdf` or `.docx` |
-| Embedding / FAISS build failed | Check `OPENAI_API_KEY` and rebuild the knowledge base |
+| Embedding / FAISS build failed | Check that `EMBEDDING_MODEL` is pulled in Ollama, then rebuild the knowledge base |
 
 ---
 
@@ -362,7 +359,7 @@ Document Loaders
  → Vector Stores (FAISS)
  → Retrievers
  → Prompt Templates
- → LLM (OpenAI)
+ → LLM (Ollama)
  → Conversational Memory
  → Source / Citation Handling
  → Streamlit UI
@@ -371,7 +368,7 @@ Document Loaders
 Students should be able to open `src/` and trace:
 
 ```
-User Question → Retriever → Relevant Documents → Prompt → OpenAI → Answer → Sources
+User Question → Retriever → Relevant Documents → Prompt → Ollama → Answer → Sources
 ```
 
 ---

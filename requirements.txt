@@ -1,7 +1,7 @@
 # Local RAG Knowledge Assistant — educational dependencies
 # Install with: pip install -r requirements.txt
 #
-# Embeddings + chat both use OpenAI (no Ollama, no torch / transformers).
+# Local Ollama embeddings and chat; no torch / transformers.
 # FAISS uses the CPU package. No CUDA / GPU packages required.
 
 streamlit>=1.32.0
@@ -12,7 +12,7 @@ langchain>=0.3.0
 langchain-community>=0.3.0
 langchain-core>=0.3.0
 langchain-text-splitters>=0.3.0
-langchain-openai>=0.2.0
+langchain-ollama>=0.2.0
 
 # FAISS CPU vector store (do NOT install faiss-gpu)
 faiss-cpu>=1.8.0

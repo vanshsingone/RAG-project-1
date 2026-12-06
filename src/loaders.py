@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from langchain_community.document_loaders import Docx2textLoader, PyPDFLoader
+from langchain_community.document_loaders import Docx2txtLoader, PyPDFLoader
 from langchain_core.documents import Document
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
@@ -32,14 +32,18 @@ def load_documents(folder_path: str) -> list[Document]:
     if not documents:
         raise ValueError(f"No valid documents found in the folder '{folder_path}'.")
 
-def _load_single_document(file_path: str) -> list[Document]:
+    return documents
+
+
+def _load_single_document(file_path: str | Path) -> list[Document]:
+    file_path = Path(file_path)
 
     try:
         if file_path.suffix.lower() == ".pdf":
             loader = PyPDFLoader(str(file_path))
             docs = loader.load()
         elif file_path.suffix.lower() == ".docx":
-            loader = Docx2textLoader(str(file_path))
+            loader = Docx2txtLoader(str(file_path))
             docs = loader.load()
         else:
             raise ValueError(f"Unsupported file format: {file_path.suffix}")
@@ -55,14 +59,14 @@ def _load_single_document(file_path: str) -> list[Document]:
         doc.metadata["source"] = file_path.name
         doc.metadata["filename"] = file_path.name
 
-        if "page" not in doc.metadata and doc.metadata["page"] is not None   :
+        page = doc.metadata.get("page")
+        if page is not None:
             try:
-                doc.metadata["page"] = int(doc.metadata.get("page")) +1
+                doc.metadata["page"] = int(page) + 1
             except (ValueError, TypeError):
                 doc.metadata["page"] = None
         else:
             doc.metadata["page"] = None
-    
 
     return docs
     

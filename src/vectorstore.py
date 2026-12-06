@@ -104,8 +104,8 @@ def get_retriever(
         vectorstore: FAISS,
         k: int | None = None,
 ):
-    k or int(os.getenv("TOP_K", "4"))
-    return vectorstore.as_retriever(search_kwargs={"k": k})
+    selected_k = k if k is not None else int(os.getenv("TOP_K", "4"))
+    return vectorstore.as_retriever(search_kwargs={"k": selected_k})
 
 def get_chunk_count(persistent_directory: str | Path = DEFAULT_VECTORSTORE_DIR) -> int:
     if not vectorstore_exists(persistent_directory):
@@ -119,9 +119,8 @@ def get_chunk_count(persistent_directory: str | Path = DEFAULT_VECTORSTORE_DIR) 
 
 
 def format_docs(docs: list[Document]) -> str:
-    formatted_docs = []
-    for doc in docs:
-        return "No relevant context was retrieved from the knowledge base." 
+    if not docs:
+        return "No relevant context was retrieved from the knowledge base."
 
     parts = []
 

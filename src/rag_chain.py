@@ -28,7 +28,10 @@ def load_rag_prompt(prompt_path: str | Path = DEFAULT_PROMPT_PATH) -> PromptTemp
 
 
 def get_llm() -> ChatOllama:
-    model_name = os.getenv("OLLAMA_CHAT_MODEL", DEFAULT_CHAT_MODEL).strip()
+    model_name = os.getenv(
+        "LLM_MODEL",
+        os.getenv("OLLAMA_CHAT_MODEL", DEFAULT_CHAT_MODEL),
+    ).strip()
     base_url = os.getenv("OLLAMA_BASE_URL", DEFAULT_OLLAMA_BASE_URL).strip()
 
     try:
@@ -45,7 +48,10 @@ def get_llm() -> ChatOllama:
 
 
 def get_llm_display_name() -> str:
-    model_name = os.getenv("OLLAMA_CHAT_MODEL", DEFAULT_CHAT_MODEL).strip()
+    model_name = os.getenv(
+        "LLM_MODEL",
+        os.getenv("OLLAMA_CHAT_MODEL", DEFAULT_CHAT_MODEL),
+    ).strip()
     return f"Ollama / {model_name}"
 
 
